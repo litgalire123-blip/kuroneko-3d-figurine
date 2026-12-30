@@ -1,0 +1,29 @@
+# Kuroneko 3D Figurine Pipeline Progress (Codex Full-Body De-bleed Complete)
+
+## 任务目标
+使用 `codex-worker`（本地 Codex CLI，`gpt-6.3-astra` / `medium`）彻底修复头发/刘海靠近面部处的肤色溢出，并排查修复全身其余 5 个部位的颜色串色问题，同时 100% 保持 2K 移印级红瞳与微笑原位无损，最终同步更新 Blender 工程、GLB 模型与可离线双击打开的 3D 展示网页。
+
+## 已完成内容
+- [x] 在 `d:\Gemini\kuroneko_3d` 初始化轻量本地 Git 基线提交（`d10ad4d`），忽略超大二进制文件并仅追踪源码/脚本。
+- [x] 渲染 7 机位 Cycles 均匀高光特写基线至 `.codex-tasks\audit_before\`，定位全身 6 个部位的溢色与噪波问题。
+- [x] 编写规格书 `.codex-tasks\001-color-bleed-fix-spec.md` 并派发给 Codex CLI Worker（`gpt-6.3-astra` / `medium`）。
+- [x] Codex 新增 3 个脚本并重新生成资产：
+  - `scripts\debleed_pipeline.py`：回收 564 个误入 `Mat_Face` 的刘海/鬓角多边形并从原始 `tripo_h31_mv_raw.glb` 精准恢复其 Tripo 原始 UV，保留 `2,774` 个纯净面部多边形（位级保持原 UV），导出 3D 语义分区遮罩 `semantic_uv_data.npz`，重打 `.blend`、`.glb`（12.96 MB）与 `model-data.js`。
+  - `scripts\clean_textures_4k.py`：UV 岛安全防护 + 分语义区域 Telea 修补与 4K 锐化，10 个语义分区溢色像素下降 **97.57%–100%**（头发 99.85%、左手指尖 99.76%、提裙边缘 100%、袖口白褶 97.66%、袖口绑带 100%、肩部荷叶边 99.94%、领结 99.42%、白衬衫 97.57%、白蕾丝 99.28%、漆皮玛丽珍鞋 100%）。
+  - `scripts\verify_debleed.py`：自动化网格/UV/贴图/GLB 回归校验（注：为保护眼部贴图，Codex 保留了严格的旧几何断言提示供架构师审阅）。
+- [x] 架构师独立验收通过：
+  - `git status --short` 确认仅新增预期 3 个脚本（未提交、未改动无关源码）。
+  - 同机位重新渲染 7 个 Cycles 特写对比 `.codex-tasks\audit_after\`，全部 6 个部位观感显著变干净。
+  - 已将最新 `blender\kuroneko_refined.blend` 重载至本机 Blender 5.3.0 窗口（`face_polys=2774`）。
+  - 浏览器验收 `http://localhost:8765/?v=debleed` 通过（0 控制台/WebGL/网络错误，`212,303 Tris · 143,060 Verts`）。
+
+## 关键文件路径
+- 交互式 3D 网页（可离线双击打开）: `d:\Gemini\kuroneko_3d\web\index.html`
+- Blender 精修工程（已打包最新 4K/2K 贴图）: `d:\Gemini\kuroneko_3d\blender\kuroneko_refined.blend`
+- 最终导出 GLB 模型（12.96 MB）: `d:\Gemini\kuroneko_3d\web\assets\kuroneko_refined.glb`
+- Codex 实现脚本: `scripts\debleed_pipeline.py`、`scripts\clean_textures_4k.py`、`scripts\verify_debleed.py`
+- 修复前后 7 机位特写对比: `.codex-tasks\audit_before\` 与 `.codex-tasks\audit_after\`
+- 本地预览地址: `http://localhost:8765/?v=debleed`
+
+## 下一步
+- 全部代码与资产已留在工作区（未执行 `git commit`），等待用户查验；如需进一步收掉极微小的残留斑点或提交 Git 基线，可随时告知。
