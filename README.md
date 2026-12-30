@@ -9,11 +9,11 @@
 
 | 项目 | 详情 |
 | --- | --- |
-| 最终导出模型 | `web/assets/kuroneko_refined.glb`（12.36 MB，glTF 2.0 二进制） |
-| Blender 精修工程 | `blender/kuroneko_refined.blend`（15.74 MB，已打包 4K/2K 贴图） |
-| 网格面数 | 212,303 Triangles · 143,060 Vertices |
-| 材质结构 | 双 PBR 材质：`Mat_Face`（2K 移印级五官贴图）+ `Mat_Body_4K`（4K 去溢色漫反射 + 2K ORM + 2K 无损法线） |
-| 附加精细件 | 3D 立体丝绒红玫瑰（头饰 / 领结）+ 哥特洛丽塔收藏级底座 |
+| 最终导出模型 | `web/assets/kuroneko_refined.glb`（15.72 MB，glTF 2.0 二进制） |
+| Blender 精修工程 | `blender/kuroneko_refined.blend`（16.58 MB，已打包 4K/2K 贴图与 2K Cycles AO） |
+| 网格面数 | 213,727 Triangles · 145,360 Vertices（主网格无缝焊接 + 底座 35° 锐边分组） |
+| 材质结构 | 双主 PBR 材质：`Mat_Face`（2K 移印级五官 + 2K Cycles AO）+ `Mat_Body_4K`（4K 去溢色漫反射 + 2K Cycles AO/ORM + 2K 无损法线） |
+| 附加精细件 | 3D 立体丝绒深红玫瑰（1K 径向渐变 + 花瓣 AO + 深红丝绒 Sheen）+ 零 N-gon 哥特洛丽塔收藏级底座 |
 
 ## 网页展柜特性
 
@@ -31,7 +31,7 @@
 │   ├── index.html                  # 3D 交互展柜页面
 │   ├── style.css                   # 展柜 HUD 样式
 │   └── assets/
-│       ├── kuroneko_refined.glb    # 最终精修 3D 手办模型（12.36 MB）
+│       ├── kuroneko_refined.glb    # 最终精修 3D 手办模型（15.72 MB）
 │       ├── viewer.bundle.js        # Three.js 展柜打包脚本
 │       └── refs/                   # 五视图原图参考
 ├── web_src/                        # Three.js 前端源码与 esbuild 打包配置

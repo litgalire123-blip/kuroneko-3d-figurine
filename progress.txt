@@ -1,4 +1,4 @@
-# Kuroneko 3D Figurine Pipeline Progress (v2 Detail Polish Complete)
+# Kuroneko 3D Figurine Pipeline Progress (v2.1 Material & AO Fix Complete)
 
 ## 任务目标
 将已完成精修与验收的黑猫五更琉璃 3D 手办模型（GLB）、Blender 5.3.0 精修工程、全部处理脚本及 Three.js 交互式 3D 展示网页发布至用户的 GitHub 公开仓库，并开启 GitHub Pages 实现直接在线旋转预览。
@@ -16,14 +16,19 @@
   - 按五视图参考比例微调 3D 玫瑰（头饰缩放 `0.74` 微前收、领口 `0.72`），展开径向 UV 并生成 1K 丝绒深红渐变 + 花瓣 AO 贴图与 `Sheen` 丝绒着色。
   - 底座 4 个构件消除全部 N-gon（`ngons = 0`），补全全部 7 个导出对象 UV 层，微调黑曜石清漆与古金 PBR 粗糙度，清理残留空物体 `Temp_Head_Focus`。
   - 重新导出 `web/assets/kuroneko_refined.glb`（12.79 MB，3 个主材质均携带 glTF 2.0 `occlusionTexture`），并同步更新本地 `model-data.js`。
+- [x] v2.1 核查与专项修复（`scripts\fix_v2_materials_and_ao.py`）：
+  - 修复 `KHR_materials_sheen = [1,1,1]` 导致的全身黑发/藏蓝裙/底座白雾发灰问题：关闭 `Mat_Body_4K`、`Mat_Face`、`Mat_Pedestal_Indigo` 的 Sheen，并为 `Mat_Crimson_Rose` 配置深红丝绒 `Sheen Tint (0.28, 0.025, 0.055)`。
+  - 修复 2K Cycles AO 未重新打包进 `.blend`/`.glb` 的陈旧缓存问题：先移除旧 packed 缓存，对 24 采样 AO 通道做轻量 0.8px 去噪与高压缩 PNG 优化后重新 `pack()`，经二进制校验 GLB 内嵌 `kuroneko_body_orm_2k`（AO 均值 `195.2`）与 `kuroneko_face_orm_2k`（AO 均值 `206.3`）已真正生效。
+  - 为底座 4 个构件添加 35° 锐边标记与 `EdgeSplit` 修改器，保持平面顶盖平整锐利、圆弧倒角平滑。
+  - 更新 `README.md` 资产规格并重新导出 `blender/kuroneko_refined.blend`（16.58 MB）、`web/assets/kuroneko_refined.glb`（15.72 MB，213,727 Tris · 145,360 Verts）及离线 `web/assets/model-data.js`。
 
 ## 关键文件路径
 - GitHub 仓库: `https://github.com/litgalire123-blip/kuroneko-3d-figurine`
 - 在线 3D 交互展柜 (GitHub Pages): `https://litgalire123-blip.github.io/kuroneko-3d-figurine/`
 - 本地交互式 3D 网页（可离线双击打开）: `d:\Gemini\kuroneko_3d\web\index.html`
-- 本地 Blender 精修工程: `d:\Gemini\kuroneko_3d\blender\kuroneko_refined.blend` (13.70 MB)
-- 本地最终 GLB 模型: `d:\Gemini\kuroneko_3d\web\assets\kuroneko_refined.glb` (12.79 MB)
-- v2 精修脚本: `d:\Gemini\kuroneko_3d\scripts\polish_details_v2.py`
+- 本地 Blender 精修工程: `d:\Gemini\kuroneko_3d\blender\kuroneko_refined.blend` (16.58 MB)
+- 本地最终 GLB 模型: `d:\Gemini\kuroneko_3d\web\assets\kuroneko_refined.glb` (15.72 MB)
+- v2 / v2.1 精修与修复脚本: `d:\Gemini\kuroneko_3d\scripts\polish_details_v2.py`、`d:\Gemini\kuroneko_3d\scripts\fix_v2_materials_and_ao.py`
 
 ## 下一步
-- 已同步推送 v2 精修版至 GitHub `main` 分支，GitHub Pages 自动更新在线展示。
+- 已推送 v2.1 修复版至 GitHub `main` 分支，并完成 GitHub Pages 在线展柜视觉复验。

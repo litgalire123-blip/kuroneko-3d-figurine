@@ -219,7 +219,13 @@ def bake_ao_into_orm(fig):
         orm_img.filepath_raw = str(save_path)
         orm_img.file_format = 'PNG'
         orm_img.save()
-        print(f"  Updated {orm_img_name}: AO min={ao_shaped.min():.3f}, mean={ao_shaped.mean():.3f}, p10={np.percentile(ao_shaped, 10):.3f}")
+        if orm_img.packed_file is not None:
+            orm_img.unpack(method='REMOVE')
+        orm_img.filepath = str(save_path)
+        orm_img.reload()
+        orm_img.colorspace_settings.name = 'Non-Color'
+        orm_img.pack()
+        print(f"  Updated & repacked {orm_img_name}: AO min={ao_shaped.min():.3f}, mean={ao_shaped.mean():.3f}, p10={np.percentile(ao_shaped, 10):.3f}")
 
     merge_ao("kuroneko_body_orm_2k.png", ao_body_img, HQ_DIR / "kuroneko_body_orm_2k.png", ao_floor=0.38, ao_gamma=1.15)
     merge_ao("kuroneko_face_orm_2k.png", ao_face_img, HQ_DIR / "kuroneko_face_orm_2k.png", ao_floor=0.72, ao_gamma=0.90)
@@ -228,9 +234,11 @@ def bake_ao_into_orm(fig):
     bpy.data.images.remove(ao_face_img)
 
     # Wire glTF Material Output Occlusion + fine-tune PBR Principled BSDF parameters
+    # Note: keep Sheen Weight = 0.0 on PVC figurine materials so Blender's glTF exporter
+    # does not emit KHR_materials_sheen with white [1,1,1] grazing haze.
     for mat_name, spec_val, sheen_val, sss_val, norm_str in [
-        ("Mat_Body_4K", 0.42, 0.14, 0.0, 0.90),
-        ("Mat_Face", 0.40, 0.05, 0.04, None),
+        ("Mat_Body_4K", 0.42, 0.0, 0.0, 0.90),
+        ("Mat_Face", 0.38, 0.0, 0.04, None),
     ]:
         mat = bpy.data.materials[mat_name]
         nt = mat.node_tree
@@ -361,11 +369,13 @@ def refine_roses():
     bsdf = nt.nodes.new('ShaderNodeBsdfPrincipled')
     bsdf.location = (180, 0)
     if "Sheen Weight" in bsdf.inputs:
-        bsdf.inputs["Sheen Weight"].default_value = 0.50
+        bsdf.inputs["Sheen Weight"].default_value = 0.30
     if "Sheen Roughness" in bsdf.inputs:
-        bsdf.inputs["Sheen Roughness"].default_value = 0.45
+        bsdf.inputs["Sheen Roughness"].default_value = 0.55
+    if "Sheen Tint" in bsdf.inputs:
+        bsdf.inputs["Sheen Tint"].default_value = (0.28, 0.025, 0.055, 1.0)
     if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.35
+        bsdf.inputs["Specular IOR Level"].default_value = 0.32
 
     tex_alb = nt.nodes.new('ShaderNodeTexImage')
     tex_alb.image = rose_alb
@@ -435,7 +445,7 @@ def refine_pedestal():
     pbr_tweaks = {
         "Mat_Pedestal_Obsidian": {"Roughness": 0.18, "Metallic": 0.10, "Coat Weight": 0.85, "Coat Roughness": 0.08},
         "Mat_Pedestal_Gold": {"Roughness": 0.20, "Metallic": 0.95},
-        "Mat_Pedestal_Indigo": {"Roughness": 0.48, "Metallic": 0.04, "Coat Weight": 0.12, "Sheen Weight": 0.35},
+        "Mat_Pedestal_Indigo": {"Roughness": 0.40, "Metallic": 0.05, "Coat Weight": 0.22, "Coat Roughness": 0.18, "Sheen Weight": 0.0},
         "Mat_Pedestal_Lavender": {"Roughness": 0.24, "Metallic": 0.18},
     }
     for mname, props in pbr_tweaks.items():
