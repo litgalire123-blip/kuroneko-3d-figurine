@@ -1,4 +1,4 @@
-# Kuroneko 3D Figurine Pipeline Progress (v2.1 Material & AO Fix Complete)
+# Kuroneko 3D Figurine Pipeline Progress (v3.0 Reference Palette & Geometry Polish Complete)
 
 ## 任务目标
 将已完成精修与验收的黑猫五更琉璃 3D 手办模型（GLB）、Blender 5.3.0 精修工程、全部处理脚本及 Three.js 交互式 3D 展示网页发布至用户的 GitHub 公开仓库，并开启 GitHub Pages 实现直接在线旋转预览。
@@ -21,14 +21,19 @@
   - 修复 2K Cycles AO 未重新打包进 `.blend`/`.glb` 的陈旧缓存问题：先移除旧 packed 缓存，对 24 采样 AO 通道做轻量 0.8px 去噪与高压缩 PNG 优化后重新 `pack()`，经二进制校验 GLB 内嵌 `kuroneko_body_orm_2k`（AO 均值 `195.2`）与 `kuroneko_face_orm_2k`（AO 均值 `206.3`）已真正生效。
   - 为底座 4 个构件添加 35° 锐边标记与 `EdgeSplit` 修改器，保持平面顶盖平整锐利、圆弧倒角平滑。
   - 更新 `README.md` 资产规格并重新导出 `blender/kuroneko_refined.blend`（16.58 MB）、`web/assets/kuroneko_refined.glb`（15.72 MB，213,727 Tris · 145,360 Verts）及离线 `web/assets/model-data.js`。
+- [x] v3.0 参考图对照色彩与细节精修（`scripts\palette_correct_albedo.py` + `scripts\refine_v3_reference.py`）：
+  - 对照 5 张原图参考手办，使用 13 锚点软 RBF 色彩查找表校正 4K 身体漫反射贴图：将偏黑灰的裙摆/领结/肩带校准为鲜明藏青蓝、头发转向靛紫黑、淡紫裙片提亮饱和、白衬衫与蕾丝校准为干净冷白，同时保持肤色与 `Mat_Face`（`[210,186,168]`）零色差衔接。
+  - 清理右手靠近嘴部边缘的 `Mat_Face` 误分配孤岛（201 面），回退至 `Mat_Body_4K` 并从 `semantic_uv_data.npz` 还原原始 Tripo 身体 UV（`Mat_Face` 收敛为单一干净连通块 `2,573` 面）。
+  - 使用 SOR 调和平滑压平头饰与领结两朵 3D 玫瑰底层的 Tripo 雕塑红凸起（边界顶点锁定保持水密无裂缝，领结压平 631 顶点 / 头饰压平 560 顶点），按边界平面法线重新贴合两朵 3D 丝绒玫瑰，消除正面与左右侧视角的穿模与底座凸出。
+  - 重新打包导出 `blender/kuroneko_refined.blend`（16.89 MB）、`web/assets/kuroneko_refined.glb`（16.03 MB，213,727 Tris · 145,386 Verts）与离线 `web/assets/model-data.js`，并将网页展柜缓存版本升级至 `?v=3.0`。
 
 ## 关键文件路径
 - GitHub 仓库: `https://github.com/litgalire123-blip/kuroneko-3d-figurine`
 - 在线 3D 交互展柜 (GitHub Pages): `https://litgalire123-blip.github.io/kuroneko-3d-figurine/`
 - 本地交互式 3D 网页（可离线双击打开）: `d:\Gemini\kuroneko_3d\web\index.html`
-- 本地 Blender 精修工程: `d:\Gemini\kuroneko_3d\blender\kuroneko_refined.blend` (16.58 MB)
-- 本地最终 GLB 模型: `d:\Gemini\kuroneko_3d\web\assets\kuroneko_refined.glb` (15.72 MB)
-- v2 / v2.1 精修与修复脚本: `d:\Gemini\kuroneko_3d\scripts\polish_details_v2.py`、`d:\Gemini\kuroneko_3d\scripts\fix_v2_materials_and_ao.py`
+- 本地 Blender 精修工程: `d:\Gemini\kuroneko_3d\blender\kuroneko_refined.blend` (16.89 MB)
+- 本地最终 GLB 模型: `d:\Gemini\kuroneko_3d\web\assets\kuroneko_refined.glb` (16.03 MB)
+- v2 / v2.1 / v3.0 精修与修复脚本: `d:\Gemini\kuroneko_3d\scripts\polish_details_v2.py`、`d:\Gemini\kuroneko_3d\scripts\fix_v2_materials_and_ao.py`、`d:\Gemini\kuroneko_3d\scripts\palette_correct_albedo.py`、`d:\Gemini\kuroneko_3d\scripts\refine_v3_reference.py`
 
 ## 下一步
-- 已推送 v2.1 修复版至 GitHub `main` 分支，并完成 GitHub Pages 在线展柜视觉复验。
+- 已推送 v3.0 参考图精修版至 GitHub `main` 分支，并完成 GitHub Pages 在线展柜视觉复验。

@@ -197,7 +197,7 @@ function loadFromBase64() {
 if (location.protocol === 'file:') {
   loadFromBase64();
 } else {
-  fetch('./assets/kuroneko_refined.glb?v=2.1')
+  fetch('./assets/kuroneko_refined.glb?v=3.0')
     .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('HTTP ' + r.status))))
     .then((buf) => {
       glbArrayBuffer = buf;
