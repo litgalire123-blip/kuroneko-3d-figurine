@@ -1,29 +1,29 @@
-# Kuroneko 3D Figurine Pipeline Progress (Codex Full-Body De-bleed Complete)
+# Kuroneko 3D Figurine Pipeline Progress (v2 Detail Polish Complete)
 
 ## 任务目标
-使用 `codex-worker`（本地 Codex CLI，`gpt-6.3-astra` / `medium`）彻底修复头发/刘海靠近面部处的肤色溢出，并排查修复全身其余 5 个部位的颜色串色问题，同时 100% 保持 2K 移印级红瞳与微笑原位无损，最终同步更新 Blender 工程、GLB 模型与可离线双击打开的 3D 展示网页。
+将已完成精修与验收的黑猫五更琉璃 3D 手办模型（GLB）、Blender 5.3.0 精修工程、全部处理脚本及 Three.js 交互式 3D 展示网页发布至用户的 GitHub 公开仓库，并开启 GitHub Pages 实现直接在线旋转预览。
 
 ## 已完成内容
-- [x] 在 `d:\Gemini\kuroneko_3d` 初始化轻量本地 Git 基线提交（`d10ad4d`），忽略超大二进制文件并仅追踪源码/脚本。
-- [x] 渲染 7 机位 Cycles 均匀高光特写基线至 `.codex-tasks\audit_before\`，定位全身 6 个部位的溢色与噪波问题。
-- [x] 编写规格书 `.codex-tasks\001-color-bleed-fix-spec.md` 并派发给 Codex CLI Worker（`gpt-6.3-astra` / `medium`）。
-- [x] Codex 新增 3 个脚本并重新生成资产：
-  - `scripts\debleed_pipeline.py`：回收 564 个误入 `Mat_Face` 的刘海/鬓角多边形并从原始 `tripo_h31_mv_raw.glb` 精准恢复其 Tripo 原始 UV，保留 `2,774` 个纯净面部多边形（位级保持原 UV），导出 3D 语义分区遮罩 `semantic_uv_data.npz`，重打 `.blend`、`.glb`（12.96 MB）与 `model-data.js`。
-  - `scripts\clean_textures_4k.py`：UV 岛安全防护 + 分语义区域 Telea 修补与 4K 锐化，10 个语义分区溢色像素下降 **97.57%–100%**（头发 99.85%、左手指尖 99.76%、提裙边缘 100%、袖口白褶 97.66%、袖口绑带 100%、肩部荷叶边 99.94%、领结 99.42%、白衬衫 97.57%、白蕾丝 99.28%、漆皮玛丽珍鞋 100%）。
-  - `scripts\verify_debleed.py`：自动化网格/UV/贴图/GLB 回归校验（注：为保护眼部贴图，Codex 保留了严格的旧几何断言提示供架构师审阅）。
-- [x] 架构师独立验收通过：
-  - `git status --short` 确认仅新增预期 3 个脚本（未提交、未改动无关源码）。
-  - 同机位重新渲染 7 个 Cycles 特写对比 `.codex-tasks\audit_after\`，全部 6 个部位观感显著变干净。
-  - 已将最新 `blender\kuroneko_refined.blend` 重载至本机 Blender 5.3.0 窗口（`face_polys=2774`）。
-  - 浏览器验收 `http://localhost:8765/?v=debleed` 通过（0 控制台/WebGL/网络错误，`212,303 Tris · 143,060 Verts`）。
+- [x] 前置 3D 建模、Blender 5.3.0 精修、4K/2K 分区贴图与全身 10 区域去溢色（De-bleed）及浏览器验收全部完成。
+- [x] 更新 `.gitignore` 精准放行最终交付资产（`kuroneko_refined.glb`、`kuroneko_refined.blend`、`viewer.bundle.js`、`web/assets/refs/`），保持原始粗模、`model-data.js`、`node_modules/`、`__pycache__/` 与 `.codex-tasks/` 处于忽略状态。
+- [x] 优化 `web/index.html`：仅在 `file://` 离线双击时加载 `model-data.js`，在 HTTPS / GitHub Pages 环境下零 404 直接拉取 `kuroneko_refined.glb`。
+- [x] 新增仓库根入口 `index.html`（自动跳转至 `./web/`）、`.nojekyll` 与 `README.md`。
+- [x] 发布至公开仓库 `https://github.com/litgalire123-blip/kuroneko-3d-figurine` 并开启 GitHub Pages（`main` / `/`）。
+- [x] v2 细节检查与精修（`scripts\polish_details_v2.py`）：
+  - 主网格 `Kuroneko_Figurine` 焊接 UV 接缝断片（500 孤岛 -> 1 个完整连通网格，136,170 -> 107,530 顶点，移除 2 条孤立线边），完整保留 `UVMap` 与 `2,774` 面 `Mat_Face` 面部移印区。
+  - 仅针对非面部区域的 827 个严重折叠顶点做定向松弛并重算平滑法线，折叠尖刺边（>126°）从 729 降至 316（-56.7%）。
+  - 烘焙真实 2K Cycles AO（环境光遮蔽）写入身体/面部 ORM 贴图红通道（身体均值 `0.765`、面部均值 `0.808`），并接入 `glTF Material Output.Occlusion`。
+  - 按五视图参考比例微调 3D 玫瑰（头饰缩放 `0.74` 微前收、领口 `0.72`），展开径向 UV 并生成 1K 丝绒深红渐变 + 花瓣 AO 贴图与 `Sheen` 丝绒着色。
+  - 底座 4 个构件消除全部 N-gon（`ngons = 0`），补全全部 7 个导出对象 UV 层，微调黑曜石清漆与古金 PBR 粗糙度，清理残留空物体 `Temp_Head_Focus`。
+  - 重新导出 `web/assets/kuroneko_refined.glb`（12.79 MB，3 个主材质均携带 glTF 2.0 `occlusionTexture`），并同步更新本地 `model-data.js`。
 
 ## 关键文件路径
-- 交互式 3D 网页（可离线双击打开）: `d:\Gemini\kuroneko_3d\web\index.html`
-- Blender 精修工程（已打包最新 4K/2K 贴图）: `d:\Gemini\kuroneko_3d\blender\kuroneko_refined.blend`
-- 最终导出 GLB 模型（12.96 MB）: `d:\Gemini\kuroneko_3d\web\assets\kuroneko_refined.glb`
-- Codex 实现脚本: `scripts\debleed_pipeline.py`、`scripts\clean_textures_4k.py`、`scripts\verify_debleed.py`
-- 修复前后 7 机位特写对比: `.codex-tasks\audit_before\` 与 `.codex-tasks\audit_after\`
-- 本地预览地址: `http://localhost:8765/?v=debleed`
+- GitHub 仓库: `https://github.com/litgalire123-blip/kuroneko-3d-figurine`
+- 在线 3D 交互展柜 (GitHub Pages): `https://litgalire123-blip.github.io/kuroneko-3d-figurine/`
+- 本地交互式 3D 网页（可离线双击打开）: `d:\Gemini\kuroneko_3d\web\index.html`
+- 本地 Blender 精修工程: `d:\Gemini\kuroneko_3d\blender\kuroneko_refined.blend` (13.70 MB)
+- 本地最终 GLB 模型: `d:\Gemini\kuroneko_3d\web\assets\kuroneko_refined.glb` (12.79 MB)
+- v2 精修脚本: `d:\Gemini\kuroneko_3d\scripts\polish_details_v2.py`
 
 ## 下一步
-- 全部代码与资产已留在工作区（未执行 `git commit`），等待用户查验；如需进一步收掉极微小的残留斑点或提交 Git 基线，可随时告知。
+- 已同步推送 v2 精修版至 GitHub `main` 分支，GitHub Pages 自动更新在线展示。
