@@ -1,4 +1,4 @@
-# Kuroneko 3D Figurine Pipeline Progress (v3.0 Reference Palette & Geometry Polish Complete)
+# Kuroneko 3D Figurine Pipeline Progress (v4.0 Local Verification)
 
 ## 任务目标
 将已完成精修与验收的黑猫五更琉璃 3D 手办模型（GLB）、Blender 5.3.0 精修工程、全部处理脚本及 Three.js 交互式 3D 展示网页发布至用户的 GitHub 公开仓库，并开启 GitHub Pages 实现直接在线旋转预览。
@@ -31,9 +31,16 @@
 - GitHub 仓库: `https://github.com/litgalire123-blip/kuroneko-3d-figurine`
 - 在线 3D 交互展柜 (GitHub Pages): `https://litgalire123-blip.github.io/kuroneko-3d-figurine/`
 - 本地交互式 3D 网页（可离线双击打开）: `d:\Gemini\kuroneko_3d\web\index.html`
-- 本地 Blender 精修工程: `d:\Gemini\kuroneko_3d\blender\kuroneko_refined.blend` (16.89 MB)
-- 本地最终 GLB 模型: `d:\Gemini\kuroneko_3d\web\assets\kuroneko_refined.glb` (16.03 MB)
+- 本地 Blender 精修工程: `d:\Gemini\kuroneko_3d\blender\kuroneko_refined.blend` (16,772,583 字节)
+- 本地最终 GLB 模型: `d:\Gemini\kuroneko_3d\web\assets\kuroneko_refined.glb` (15,848,208 字节)
 - v2 / v2.1 / v3.0 精修与修复脚本: `d:\Gemini\kuroneko_3d\scripts\polish_details_v2.py`、`d:\Gemini\kuroneko_3d\scripts\fix_v2_materials_and_ao.py`、`d:\Gemini\kuroneko_3d\scripts\palette_correct_albedo.py`、`d:\Gemini\kuroneko_3d\scripts\refine_v3_reference.py`
 
-## 下一步
+## v3.0 发布记录
 - 已推送 v3.0 参考图精修版至 GitHub `main` 分支，并完成 GitHub Pages 在线展柜视觉复验。
+
+## v4.0 本地验收（未提交、未发布）
+- 运行 `scripts/optimize_v4_model.py`，从 v3 备份重建双环、面部材质边界、局部 4K 贴图、语义法线与粗糙度，完成 32 采样双材质 2K Cycles AO 烘焙。
+- GLB 为 15,848,208 字节，212,847 个三角形，144,850 个顶点。离线 Base64 与 GLB 逐字节一致。面部 2,574 面，1 个连通分量，右手误分配 0 面。
+- 绕序冲突 3 → 0，双环四面共边 504 → 0，底座 UV 属性 4 → 0，下颌锐角 18 → 4。皮肤边界 AO 差值中位数 0.194118 → 0.015686。丝袜与头发织纹系数分别为 0.00005812 和 −0.00013114，鞋面粗糙度中位数 0.160784。
+- Three.js r188 已更新光照、阴影、构图、离线回退、重试与无障碍交互。`scripts/verify_v4_model.py` 全部通过。三种宽高比共 15 组全身预设投影测试通过。浏览器连接不可用，尚未在实际浏览器中验证交互。
+- 10 张 Blender 验收图及拼图见 `renders/v4_verify/`。建议复核抓裙指尖、袖口和脸颊的局部边缘。
